@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>青商投资 - 企业健康体检</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap');
+
+:root {
+  --bg: #0D1B2A;
+  --gold: #D4AF37;
+  --gold-light: #E8C85A;
+  --white: #FAFAF8;
+  --gray: #8B9AAB;
+  --card-bg: rgba(255,255,255,0.05);
+  --border: rgba(212,175,55,0.2);
+  --radius: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* 滚动进度条 */
+#progressBar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  width: 0%;
+  z-index: 1000;
+  transition: width 0.1s;
+}
+
+/* 通用 */
+.section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  max-width: 480px;
+  margin: 0 auto;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.section.visible { opacity: 1; transform: translateY(0); }
+
+.section-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.section-sub {
+  font-size: 14px;
+  color: var(--gray);
+  text-align: center;
+  margin-bottom: 40px;
+  line-height: 1.7;
+}
+
+/* 模块1：开场 */
+#s1 { background: linear-gradient(180deg, #0D1B2A 0%, #152238 100%); }
+.hook-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  line-height: 1.8;
+  text-align: center;
+  color: var(--white);
+  margin-bottom: 32px;
+}
+.hook-text span { color: var(--gold); font-weight: 700; }
+.hook-detail {
+  font-size: 13px;
+  color: var(--gray);
+  line-height: 2;
+  text-align: left;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 100%;
+}
+.hook-detail div { margin-bottom: 8px; }
+.hook-detail div:last-child { margin-bottom: 0; }
+.hook-tag {
+  display: inline-block;
+  background: rgba(212,175,55,0.15);
+  color: var(--gold);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+/* 模块2：数字 */
+#s2 { background: #152238; }
+.stats-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 10px 5px 20px;
+  width: 100%;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.stats-scroll::-webkit-scrollbar { display: none; }
+.stat-card {
+  flex: 0 0 140px;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+}
+.stat-num { font-size: 32px; font-weight: 700; color: var(--gold); font-family: 'Noto Serif SC', serif; }
+.stat-unit { font-size: 11px; color: var(--gold); margin-top: 2px; }
+.stat-label { font-size: 12px; color: var(--gray); margin-top: 8px; }
+
+/* 模块3：闭环 */
+#s3 { background: linear-gradient(180deg, #152238 0%, #0D1B2A 100%); }
+.cycle-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto 30px;
+}
+.cycle-node {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.3s, background 0.3s;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  border: 2px solid var(--border);
+  background: var(--card-bg);
+}
+.cycle-node:hover { transform: scale(1.1); background: rgba(212,175,55,0.15); }
+.cycle-node .emoji { font-size: 24px; margin-bottom: 4px; }
+.cycle-node .label { font-size: 12px; color: var(--white); }
+#node-finance { top: 0; left: 50%; transform: translateX(-50%); }
+#node-finance.active { transform: translateX(-50%) scale(1.1); }
+#node-tax { bottom: 20px; left: 5px; }
+#node-legal { bottom: 20px; right: 5px; }
+.cycle-detail {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  width: 100%;
+  min-height: 80px;
+  transition: all 0.3s;
+}
+.cycle-detail-title { font-size: 14px; font-weight: 600; color: var(--gold); margin-bottom: 8px; }
+.cycle-detail-text { font-size: 13px; color: var(--gray); line-height: 1.8; }
+
+/* 模块4：案例 */
+#s4 { background: #0D1B2A; }
+.case-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 10px 5px 20px;
+  width: 100%;
+  scroll-snap-type: x mandatory;
+}
+.case-scroll::-webkit-scrollbar { display: none; }
+.case-card {
+  flex: 0 0 280px;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.case-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.case-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0057b7, #0070d1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.case-meta { font-size: 13px; }
+.case-meta .name { font-weight: 600; color: var(--white); }
+.case-meta .industry { color: var(--gray); font-size: 11px; margin-top: 2px; }
+.case-divider { height: 1px; background: var(--border); margin: 16px 0; }
+.case-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+.case-row .lb { color: var(--gray); }
+.case-row .vl { color: var(--white); font-weight: 500; }
+.case-row .vl.g { color: #52c41a; }
+.case-row .vl.r { color: #f5222d; }
+.case-result {
+  background: rgba(82,196,26,0.1);
+  border: 1px solid rgba(82,196,26,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #52c41a;
+  text-align: center;
+}
+
+/* 模块5：权益Tab */
+#s5 { background: linear-gradient(180deg, #0D1B2A 0%, #152238 100%); }
+.tab-nav { display: flex; gap: 8px; margin-bottom: 24px; width: 100%; }
+.tab-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--gray);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+.tab-btn.active { background: var(--gold); color: var(--bg); border-color: var(--gold); font-weight: 600; }
+.tab-content { width: 100%; display: none; }
+.tab-content.active { display: block; }
+.price-tag { font-size: 28px; font-weight: 700; color: var(--gold); font-family: 'Noto Serif SC', serif; margin-bottom: 16px; }
+.price-tag small { font-size: 13px; color: var(--gray); font-weight: 400; }
+.benefit-list { list-style: none; }
+.benefit-list li { font-size: 13px; color: var(--gray); padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: flex-start; gap: 10px; }
+.benefit-list li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+
+/* 模块6：测评 */
+#s6 { background: #152238; }
+.quiz-box {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+}
+.quiz-progress { display: flex; gap: 6px; margin-bottom: 24px; }
+.quiz-pip { height: 4px; flex: 1; background: rgba(255,255,255,0.1); border-radius: 2px; transition: background 0.3s; }
+.quiz-pip.done { background: var(--gold); }
+.quiz-q { font-size: 17px; font-weight: 600; margin-bottom: 20px; line-height: 1.6; font-family: 'Noto Serif SC', serif; }
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+.quiz-opt {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--white);
+  font-size: 14px;
+  font-family: 'Noto Sans SC', sans-serif;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+}
+.quiz-opt:hover { border-color: var(--gold); background: rgba(212,175,55,0.08); }
+.quiz-opt.selected { border-color: var(--gold); background: rgba(212,175,55,0.15); color: var(--gold); }
+.quiz-result { display: none; text-align: center; }
+.quiz-result.show { display: block; }
+.result-score-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0057b7, #0070d1);
+  margin: 0 auto 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(0,87,183,0.3);
+}
+.result-score-num { font-size: 38px; font-weight: 700; color: #fff; }
+.result-score-unit { font-size: 11px; color: rgba(255,255,255,0.8); }
+.result-grade { font-size: 16px; color: var(--gold); margin-bottom: 20px; font-weight: 600; }
+.result-items { text-align: left; background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+.result-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.result-row:last-child { border: none; }
+.result-row .rl { color: var(--gray); }
+.result-row .rv { color: var(--white); font-weight: 500; }
+.result-row .rv.s { color: #52c41a; }
+.result-row .rv.w { color: #fa8c16; }
+.result-row .rv.d { color: #f5222d; }
+.result-tip { font-size: 12px; color: var(--gold); background: rgba(212,175,55,0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px; line-height: 1.6; }
+
+/* 模块7：评价 */
+#s7 { background: #0D1B2A; }
+.review-scroll {
+  display: flex; gap: 16px;
+  overflow-x: auto; padding: 10px 5px 20px; width: 100%;
+  scroll-snap-type: x mandatory;
+}
+.review-scroll::-webkit-scrollbar { display: none; }
+.review-card { flex: 0 0 260px; scroll-snap-align: start; background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.review-stars { color: var(--gold); font-size: 14px; margin-bottom: 12px; letter-spacing: 2px; }
+.review-text { font-size: 13px; color: var(--gray); line-height: 1.8; margin-bottom: 16px; font-style: italic; }
+.review-author { display: flex; align-items: center; gap: 10px; }
+.review-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.review-name { font-size: 13px; font-weight: 600; color: var(--white); }
+.review-title { font-size: 11px; color: var(--gray); }
+
+/* 模块8：背书 */
+#s8 { background: linear-gradient(180deg, #0D1B2A 0%, #152238 100%); }
+.team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.team-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; }
+.team-avatar { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #0057b7, #0070d1); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.team-name { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+.team-role { font-size: 11px; color: var(--gold); }
+
+/* 模块9：预约CTA */
+#s9 { background: linear-gradient(180deg, #152238 0%, #0D1B2A 100%); padding-bottom: 120px; }
+.cta-btn {
+  display: inline-block;
+  width: 100%; max-width: 320px;
+  padding: 18px 32px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--bg);
+  border-radius: 50px;
+  font-size: 16px; font-weight: 700;
+  text-decoration: none; text-align: center;
+  cursor: pointer; border: none;
+  font-family: 'Noto Sans SC', sans-serif;
+  margin-bottom: 24px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(212,175,55,0.3);
+}
+.cta-btn:active { transform: scale(0.97); }
+.privacy-note { font-size: 11px; color: var(--gray); text-align: center; line-height: 1.8; margin-bottom: 30px; }
+
+/* 预约浮层 */
+#formOverlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(13,27,42,0.95);
+  z-index: 2000;
+  align-items: center; justify-content: center;
+  padding: 24px;
+}
+#formOverlay.open { display: flex; }
+.form-card {
+  background: #1a2d45;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px 24px;
+  width: 100%; max-width: 400px;
+  max-height: 90vh; overflow-y: auto;
+  position: relative;
+}
+.form-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: var(--gray); font-size: 24px; cursor: pointer; }
+.form-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; text-align: center; font-family: 'Noto Serif SC', serif; }
+.form-sub { font-size: 12px; color: var(--gray); text-align: center; margin-bottom: 24px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; color: var(--gray); margin-bottom: 6px; }
+.form-group input, .form-group select {
+  width: 100%; padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  color: var(--white);
+  font-size: 14px;
+  font-family: 'Noto Sans SC', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+.form-group select option { background: #1a2d45; }
+.form-submit {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--bg); border: none;
+  border-radius: 10px;
+  font-size: 15px; font-weight: 700;
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  margin-top: 8px;
+}
+.form-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-success { display: none; text-align: center; padding: 20px 0; }
+.form-success.show { display: block; }
+.success-check { width: 60px; height: 60px; border-radius: 50%; background: #52c41a; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+
+/* 底部固定CTA */
+#fixedCTA {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px 20px 20px;
+  background: linear-gradient(transparent, var(--bg));
+  z-index: 900;
+  display: flex; justify-content: center;
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+#fixedCTA.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+#fixedCTA a {
+  display: inline-block; padding: 14px 40px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  color: var(--bg); border-radius: 50px;
+  font-size: 14px; font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(212,175,55,0.4);
+}
+</style>
+</head>
+<body>
+
+<div id="progressBar"></div>
+
+<!-- 模块1：开场 -->
+<section class="section" id="s1">
+  <div class="section-label">企业健康 · 免费诊断</div>
+  <div class="section-title">你的企业真的健康吗？</div>
+  <div class="section-sub">不是感觉，是数据说了算</div>
+  <div class="hook-text">
+    账面有利润，银行却<span>贷不到款</span>？<br>
+    经营正常，现金流却<span>越来越紧</span>？<br>
+    不是你的企业不行——是，<span>还没有专业的财务护航</span>。
+  </div>
+  <div class="hook-detail">
+    <div><span class="hook-tag">融资难</span>跑了3家银行都被拒，不知道还能找谁</div>
+    <div><span class="hook-tag">账目乱</span>账和实际对不上，贷款材料递不上去</div>
+    <div><span class="hook-tag">风险高</span>合同漏洞、劳动纠纷，不知道踩了多少坑</div>
+    <div><span class="hook-tag">成本高</span>融资成本比同行高出20%，利润被侵蚀</div>
+  </div>
+</section>
+
+<!-- 模块2：数字背书 -->
+<section class="section" id="s2">
+  <div class="section-label">数据说话</div>
+  <div class="section-title">真实案例，真实数字</div>
+  <div class="section-sub">潮州中小企业金融服务第一选择</div>
+  <div class="stats-scroll">
+    <div class="stat-card">
+      <div class="stat-num">127</div><div class="stat-unit">+ 家</div><div class="stat-label">服务企业数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">2.3</div><div class="stat-unit">亿+</div><div class="stat-label">协助融资额</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">94</div><div class="stat-unit">%</div><div class="stat-label">客户续费率</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3.5</div><div class="stat-unit">天</div><div class="stat-label">平均放款周期</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">6</div><div class="stat-unit">+ 年</div><div class="stat-label">行业深耕</div>
+    </div>
+  </div>
+</section>
+
+<!-- 模块3：业务闭环 -->
+<section class="section" id="s3">
+  <div class="section-label">三方联动</div>
+  <div class="section-title">金融 · 财税 · 法务</div>
+  <div class="section-sub">不是三个部门，是一套闭环</div>
+  <div class="cycle-wrap">
+    <div class="cycle-node" id="node-finance" data-tab="finance">
+      <div class="emoji">💰</div><div class="label">金融服务</div>
+    </div>
+    <div class="cycle-node" id="node-tax" data-tab="tax">
+      <div class="emoji">📋</div><div class="label">财税服务</div>
+    </div>
+    <div class="cycle-node" id="node-legal" data-tab="legal">
+      <div class="emoji">⚖️</div><div class="label">法务服务</div>
+    </div>
+  </div>
+  <div class="cycle-detail" id="cycleDetail">
+    <div class="cycle-detail-title" id="cdTitle">💰 金融服务</div>
+    <div class="cycle-detail-text" id="cdText">银行融资、过桥垫资、推荐函及担保服务。不只帮你借到钱，更帮你借到<span style="color:var(--gold)">最便宜的钱</span>。</div>
+  </div>
+</section>
+
+<!-- 模块4：服务案例 -->
+<section class="section" id="s4">
+  <div class="section-label">真实案例</div>
+  <div class="section-title">他们也曾举步维艰</div>
+  <div class="section-sub">每一个案例都是潮州本地企业</div>
+  <div class="case-scroll">
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="case-avatar">🏭</div>
+        <div class="case-meta"><div class="name">陈老板</div><div class="industry">潮安 · 不锈钢制品厂</div></div>
+      </div>
+      <div class="case-divider"></div>
+      <div class="case-row"><span class="lb">融资前</span><span class="vl r">银行拒贷2次</span></div>
+      <div class="case-row"><span class="lb">核心问题</span><span class="vl">账目不规范，流水不足</span></div>
+      <div class="case-row"><span class="lb">青商方案</span><span class="vl">财税梳理+融资规划</span></div>
+      <div class="case-row"><span class="lb">融资后</span><span class="vl g">获贷300万</span></div>
+      <div class="case-result">✨ 3个月完成逆袭</div>
+    </div>
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="case-avatar">🏺</div>
+        <div class="case-meta"><div class="name">李总</div><div class="industry">枫溪 · 陶瓷出口企业</div></div>
+      </div>
+      <div class="case-divider"></div>
+      <div class="case-row"><span class="lb">融资前</span><span class="vl r">资金缺口500万</span></div>
+      <div class="case-row"><span class="lb">核心问题</span><span class="vl">抵押物不足，无银行流水</span></div>
+      <div class="case-row"><span class="lb">青商方案</span><span class="vl">过桥垫资+供应链金融</span></div>
+      <div class="case-row"><span class="lb">融资后</span><span class="vl g">7天到账500万</span></div>
+      <div class="case-result">✨ 抓住外贸订单窗口期</div>
+    </div>
+    <div class="case-card">
+      <div class="case-card-header">
+        <div class="case-avatar">🛒</div>
+        <div class="case-meta"><div class="name">张女士</div><div class="industry">潮阳 · 食品凉果厂</div></div>
+      </div>
+      <div class="case-divider"></div>
+      <div class="case-row"><span class="lb">融资前</span><span class="vl r">三角债压垮现金流</span></div>
+      <div class="case-row"><span class="lb">核心问题</span><span class="vl">应收账款无法收回</span></div>
+      <div class="case-row"><span class="lb">青商方案</span><span class="vl">法务催收+债务重组</span></div>
+      <div class="case-row"><span class="lb">结果</span><span class="vl g">回收欠款220万</span></div>
+      <div class="case-result">✨ 盘活整条资金链</div>
+    </div>
+  </div>
+</section>
+
+<!-- 模块5：会员权益 -->
+<section class="section" id="s5">
+  <div class="section-label">服务方案</div>
+  <div class="section-title">选择适合你的层级</div>
+  <div class="section-sub">按需选择，灵活升级</div>
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="silver">白银<br><small style="font-size:10px">¥5,000/年</small></button>
+    <button class="tab-btn" data-tab="gold">黄金<br><small style="font-size:10px">¥10,000/年</small></button>
+    <button class="tab-btn" data-tab="diamond">钻石<br><small style="font-size:10px">¥50,000/年</small></button>
+  </div>
+  <div class="tab-content active" id="tab-silver">
+    <div class="price-tag">¥5,000 <small>/ 年</small></div>
+    <ul class="benefit-list">
+      <li>企业融资规划顾问（1次/年）</li>
+      <li>财税合规审查（1次/年）</li>
+      <li>合同审核（3份/年）</li>
+      <li>人力纠纷咨询（3次/年）</li>
+      <li>融资担保咨询（无限次）</li>
+    </ul>
+  </div>
+  <div class="tab-content" id="tab-gold">
+    <div class="price-tag">¥10,000 <small>/ 年</small></div>
+    <ul class="benefit-list">
+      <li>企业融资规划顾问（无限次）</li>
+      <li>银行渠道对接服务</li>
+      <li>贷款申请辅导（无限次）</li>
+      <li>财务报表诊断（2次/年）</li>
+      <li>合同审核（10份/年）</li>
+      <li>人力纠纷咨询（无限次）</li>
+    </ul>
+  </div>
+  <div class="tab-content" id="tab-diamond">
+    <div class="price-tag">¥50,000 <small>/ 年</small></div>
+    <ul class="benefit-list">
+      <li>专属顾问1对1全年陪跑</li>
+      <li>7×24h法律响应</li>
+      <li>年度深度审计服务</li>
+      <li>融资担保费率8.5折</li>
+      <li>财税渠道全面维护</li>
+      <li>法务渠道全面维护</li>
+      <li>危机公关优先处理</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 模块6：测评 -->
+<section class="section" id="s6">
+  <div class="section-label">免费诊断</div>
+  <div class="section-title">15秒测出你的融资健康度</div>
+  <div class="section-sub">答完3题，获取专属报告</div>
+  <div class="quiz-box" id="quizBox">
+    <div class="quiz-progress" id="quizProgress">
+      <div class="quiz-pip" id="pip0"></div>
+      <div class="quiz-pip" id="pip1"></div>
+      <div class="quiz-pip" id="pip2"></div>
+    </div>
+    <div id="quizQ"></div>
+    <div class="quiz-opts" id="quizOpts"></div>
+  </div>
+  <div class="quiz-result" id="quizResult">
+    <div class="result-score-circle">
+      <div class="result-score-num" id="resScore">68</div>
+      <div class="result-score-unit">综合评分</div>
+    </div>
+    <div class="result-grade" id="resGrade">B级 · 风险可控</div>
+    <div class="result-items" id="resItems"></div>
+    <div class="result-tip" id="resTip"></div>
+    <button class="cta-btn" onclick="openForm()">立即预约咨询 →</button>
+  </div>
+</section>
+
+<!-- 模块7：评价 -->
+<section class="section" id="s7">
+  <div class="section-label">真实评价</div>
+  <div class="section-title">他们怎么说</div>
+  <div class="section-sub">来自已服务企业的反馈</div>
+  <div class="review-scroll">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"之前跑了两家银行都被拒，青商帮我整理了账目，3天就放款了。"</div>
+      <div class="review-author">
+        <div class="review-avatar">陈</div>
+        <div><div class="review-name">陈总</div><div class="review-title">潮安不锈钢厂 · 黄金会员</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"过桥垫资服务特别快，帮我抓住了一笔外贸订单。现在出口额翻了一倍。"</div>
+      <div class="review-author">
+        <div class="review-avatar">李</div>
+        <div><div class="review-name">李总</div><div class="review-title">枫溪陶瓷厂 · 钻石会员</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <div class="review-text">"合同审核帮我堵住了2个漏洞，避免了潜在的劳动仲裁风险。这钱花得值。"</div>
+      <div class="review-author">
+        <div class="review-avatar">张</div>
+        <div><div class="review-name">张女士</div><div class="review-title">潮阳食品厂 · 白银会员</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 模块8：背书 -->
+<section class="section" id="s8">
+  <div class="section-label">关于我们</div>
+  <div class="section-title">青商集团</div>
+  <div class="section-sub">潮州本地企业金融服务团队</div>
+  <div class="team-grid">
+    <div class="team-card"><div class="team-avatar">👨‍💼</div><div class="team-name">金融顾问团队</div><div class="team-role">8年+银行对接经验</div></div>
+    <div class="team-card"><div class="team-avatar">👩‍💼</div><div class="team-name">财税规划师</div><div class="team-role">资深CPA持证</div></div>
+    <div class="team-card"><div class="team-avatar">👨‍⚖️</div><div class="team-name">法律顾问</div><div class="team-role">专注企业合规</div></div>
+    <div class="team-card"><div class="team-avatar">🤝</div><div class="team-name">客户经理</div><div class="team-role">1对1全程跟进</div></div>
+  </div>
+</section>
+
+<!-- 模块9：预约CTA -->
+<section class="section" id="s9">
+  <div class="section-label">最后一步</div>
+  <div class="section-title">让专业的人来做专业的事</div>
+  <div class="section-sub">填完表单，青投顾问24小时内联系你</div>
+  <button class="cta-btn" onclick="openForm()">立即预约免费诊断 →</button>
+  <div class="privacy-note">你的信息将被用于风险评估<br>我们承诺保护你的数据隐私</div>
+</section>
+
+<!-- 预约浮层 -->
+<div id="formOverlay">
+  <div class="form-card">
+    <button class="form-close" onclick="closeForm()">×</button>
+    <div class="form-title">预约免费诊断</div>
+    <div class="form-sub">青投顾问将在24小时内与您联系</div>
+    <form id="reserveForm" onsubmit="return submitForm(event)">
+      <div class="form-group"><label>姓名 *</label><input type="text" name="name" placeholder="请输入您的姓名" required></div>
+      <div class="form-group"><label>企业名称 *</label><input type="text" name="company" placeholder="请输入公司名称" required></div>
+      <div class="form-group"><label>联系电话 *</label><input type="tel" name="phone" placeholder="请输入手机号码" required pattern="1[3-9]\d{9}"></div>
+      <div class="form-group"><label>融资需求</label>
+        <select name="need">
+          <option value="">请选择（选填）</option>
+          <option value="银行融资">银行融资</option>
+          <option value="过桥垫资">过桥垫资</option>
+          <option value="财税合规">财税合规</option>
+          <option value="合同审核">合同审核</option>
+          <option value="综合服务">综合服务</option>
+        </select>
+      </div>
+      <button type="submit" class="form-submit" id="submitBtn">提交预约</button>
+    </form>
+    <div class="form-success" id="formSuccess">
+      <div class="success-check">✓</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px;">提交成功</div>
+      <div style="font-size:13px;color:var(--gray);line-height:1.8;">您的预约已收到<br>青投顾问将在24小时内与您联系</div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部固定CTA -->
+<div id="fixedCTA"><a href="javascript:openForm()">立即预约免费诊断</a></div>
+
+<script>
+// 滚动进度条
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrollTop / docHeight * 100) + '%';
+});
+
+// 滚动渐入
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+// 固定CTA
+const fixedCTA = document.getElementById('fixedCTA');
+const s9 = document.getElementById('s9');
+const ctaObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { fixedCTA.classList.toggle('show', !e.isIntersecting); });
+}, { threshold: 0.1 });
+ctaObs.observe(s9);
+
+// 业务闭环交互
+const cycleData = {
+  finance: { title: '💰 金融服务', text: '银行融资、过桥垫资、推荐函及担保服务。不只帮你借到钱，更帮你借到<span style="color:var(--gold)">最便宜的钱</span>。' },
+  tax: { title: '📋 财税服务', text: '税务规划、财务记账、报表规范、流水优化。账目规范是银行融资的<span style="color:var(--gold)">第一步</span>。' },
+  legal: { title: '⚖️ 法务服务', text: '合同审核、劳动纠纷、知识产权、合规体系建设。预防比补救<span style="color:var(--gold)">便宜十倍</span>。' }
+};
+document.querySelectorAll('.cycle-node').forEach(node => {
+  node.addEventListener('click', () => {
+    const tab = node.dataset.tab;
+    document.querySelectorAll('.cycle-node').forEach(n => n.classList.remove('active'));
+    node.classList.add('active');
+    document.getElementById('cdTitle').textContent = cycleData[tab].title;
+    document.getElementById('cdText').innerHTML = cycleData[tab].text;
+  });
+});
+
+// 会员权益Tab
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// 测评
+const quizData = [
+  { q: '你的企业目前的融资渠道是？', opts: [{text:'仅靠银行贷款，额度不够用',score:0},{text:'银行贷款+民间借贷组合',score:15},{text:'已有多种融资渠道，运作正常',score:30}] },
+  { q: '你的企业账目规范程度？', opts: [{text:'账目比较混乱，银行流水不好看',score:0},{text:'基本规范，但没有专业梳理',score:20},{text:'账目清晰，有专业财务打理',score:35}] },
+  { q: '近两年有没有遇到法律风险或纠纷？', opts: [{text:'有吃过亏，踩过坑',score:0},{text:'没有，但担心未来有风险',score:20},{text:'没有，一切合规运营',score:35}] }
+];
+let quizStep = 0, quizScore = 0;
+function renderQuiz() {
+  const q = quizData[quizStep];
+  document.getElementById('quizQ').innerHTML = '<div class="quiz-q">' + q.q + '</div>';
+  document.getElementById('quizOpts').innerHTML = q.opts.map((o, i) => '<button class="quiz-opt" onclick="selectOpt('+i+','+o.score+')">' + o.text + '</button>').join('');
+  for (let i = 0; i <= quizStep; i++) document.getElementById('pip'+i).classList.add('done');
+}
+function selectOpt(idx, score) {
+  quizScore += score;
+  document.querySelectorAll('.quiz-opt')[idx].classList.add('selected');
+  setTimeout(() => {
+    quizStep++;
+    if (quizStep < quizData.length) { renderQuiz(); } else { showResult(); }
+  }, 300);
+}
+function showResult() {
+  const score = Math.min(100, quizScore);
+  let grade = '', level = '', items = [], tip = '';
+  if (score >= 85) {
+    grade = 'A级 · 优秀'; level = 's';
+    items = [{label:'融资能力',val:'优秀',cls:'s'},{label:'财税规范',val:'良好',cls:'s'},{label:'法务风控',val:'完善',cls:'s'},{label:'综合评级',val:'A级',cls:'s'}];
+    tip = '你的企业运营非常健康。可以考虑进一步优化融资结构，降低成本。';
+  } else if (score >= 60) {
+    grade = 'B级 · 风险可控'; level = 'w';
+    items = [{label:'融资能力',val:'一般',cls:'w'},{label:'财税规范',val:'待提升',cls:'w'},{label:'法务风控',val:'基本合规',cls:'s'},{label:'综合评级',val:'B级',cls:'w'}];
+    tip = '建议立即做财税合规审查，规范账目是融资的第一步。';
+  } else {
+    grade = 'C级 · 风险较高'; level = 'd';
+    items = [{label:'融资能力',val:'较弱',cls:'d'},{label:'财税规范',val:'需改善',cls:'d'},{label:'法务风控',val:'存在隐患',cls:'d'},{label:'综合评级',val:'C级',cls:'d'}];
+    tip = '你的企业风险较高，建议尽快预约专家诊断，从融资和财税两方面同时入手。';
+  }
+  document.getElementById('quizBox').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.classList.add('show');
+  document.getElementById('resScore').textContent = score;
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resGrade').style.color = level==='s'?'#52c41a':level==='w'?'#fa8c16':'#f5222d';
+  document.getElementById('resItems').innerHTML = items.map(i => '<div class="result-row"><span class="rl">'+i.label+'</span><span class="rv '+i.cls+'">'+i.val+'</span></div>').join('');
+  document.getElementById('resTip').textContent = tip;
+}
+renderQuiz();
+
+// 表单
+function openForm() { document.getElementById('formOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeForm() { document.getElementById('formOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function submitForm(e) {
+  e.preventDefault();
+  const form = document.getElementById('reserveForm');
+  const btn = document.getElementById('submitBtn');
+  const name = form.name.value.trim(), company = form.company.value.trim(), phone = form.phone.value.trim(), need = form.need.value;
+  if (!name || !company || !phone) return false;
+  if (!/^1[3-9]\d{9}$/.test(phone)) { alert('请填写正确的手机号码'); return false; }
+  btn.disabled = true; btn.textContent = '提交中...';
+  const message = ['📋 企业预约咨询','','👤 姓名：'+name,'🏢 公司：'+company,'📞 电话：'+phone,'💰 需求：'+(need||'未填写'),'','⏰ '+new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'})].join('\n');
+  fetch('https://open.feishu.cn/open-apis/bot/v2/hook/8a3faff5-65f1-473e-93dc-1a8b0655e9bf', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({msg_type:'text',content:{text:message}}) })
+  .then(() => { form.style.display='none'; document.getElementById('formSuccess').classList.add('show'); setTimeout(closeForm,2000); })
+  .catch(() => { form.style.display='none'; document.getElementById('formSuccess').classList.add('show'); setTimeout(closeForm,2000); });
+  return false;
+}
+</script>
+</body>
+</html>
